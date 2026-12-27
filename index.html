@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fade &amp; Co. Barbershop | Victoria, Mahé</title>
+<meta name="description" content="Concept barbershop booking website built by AXIS Digital Engineering in Seychelles.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--line:#dfe2e6;--ink:#15171a;--mute:#5d636b;--accent:#1f4b99;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Manrope,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:auto;padding:0 20px}
+h1,h2{font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(2.6rem,9vw,4.5rem)}
+h1 span{display:block}
+h2{font-size:1.9rem;margin-bottom:16px}
+.hero{display:grid;gap:28px;align-items:center;padding-top:16px;padding-bottom:32px}
+.hero img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#eceef1}
+#book{max-width:640px}
+@media(min-width:800px){
+.hero{grid-template-columns:1fr 1fr}
+.hero img{aspect-ratio:4/5}}
+.hero p{color:var(--mute);max-width:36ch}
+.btn{display:block;text-align:center;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;padding:16px 24px;border-radius:10px}
+.hero .btn{display:inline-block}
+section{padding-top:40px;padding-bottom:24px}
+fieldset{border:0;padding:0;margin:0 0 28px;min-width:0}
+legend{font-weight:700;margin-bottom:10px;padding:0}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0}
+.opt span{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:10px;padding:13px 14px;background:var(--panel);transition:.2s}
+.opt input:checked+span{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#f2f6fd}
+.opt input:focus-visible+span,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#services{display:grid;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input:checked+span{background:var(--ink);color:#fff;box-shadow:none}
+#name{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px}
+.ticket{border-top:1px solid var(--line);padding-top:18px}
+.total{display:flex;justify-content:space-between;font-weight:700;margin-bottom:14px}
+#err{color:#b42318;min-height:1.5em;margin:8px 0}
+.note{color:var(--mute);font-size:.9rem}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photo{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:#eceef1}
+dl{margin:0}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+dd{margin:0;text-align:right}
+footer{padding-top:32px;padding-bottom:110px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);transition:transform .25s}
+.bar .btn{max-width:680px;margin:auto}
+.bar.off{transform:translateY(110%);visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important;transition:none!important;transition-delay:0s!important;scroll-behavior:auto!important}}
+.ghost{width:100%;margin-top:12px;padding:15px;font:700 1rem Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:10px;cursor:pointer}
+body.stop{overflow:hidden}
+#dome{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}
+@keyframes fade{from{opacity:0}}
+.stage{position:absolute;inset:0;perspective:1100px;touch-action:none;cursor:grab;user-select:none;overflow:hidden}
+.sphere{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.tile{position:absolute;left:-75px;top:-75px;width:150px;height:150px;padding:0;border:0;border-radius:20px;overflow:hidden;background:#eceef1;backface-visibility:hidden;cursor:pointer}
+.tile img,#big img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.close{position:absolute;z-index:3;right:16px;top:calc(12px + env(safe-area-inset-top,0px));font:700 1rem Manrope,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:10px 18px;cursor:pointer}
+.hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;pointer-events:none;margin:0;color:var(--mute)}
+#big{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:70px 20px;background:#fffffff2}
+#big[hidden]{display:none}
+#big img{width:min(90vw,75vh,640px);height:auto;aspect-ratio:1;border-radius:20px;will-change:transform}
+#loader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);text-align:center;padding:24px;transition:transform .8s cubic-bezier(.76,0,.24,1),visibility 0s .8s;animation:bail 0s 7s forwards}
+@keyframes bail{to{visibility:hidden}}
+#loader strong{font-size:clamp(1.6rem,7vw,2.4rem);letter-spacing:-.02em;animation:up .7s cubic-bezier(.16,1,.3,1) both}
+#loader span{color:var(--mute);animation:up .7s .12s cubic-bezier(.16,1,.3,1) both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.track{width:160px;height:2px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:#1f4b99;transform-origin:0 50%;transform:scaleX(.08);transition:transform .5s ease}
+#loader.done{transform:translateY(-100%);visibility:hidden}
+.rise{opacity:0;transform:translateY(20px)}
+.rise,.rise.in{transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1),scale .4s cubic-bezier(.16,1,.3,1)}
+.rise.in{opacity:1;transform:none}
+.btn,.ghost,.close{transition:scale .2s,background-color .25s,color .25s}
+.btn:active,.ghost:active,.close:active,.opt:active span{scale:.97}
+.ghost:hover{background:var(--ink);color:var(--bg)}
+.opt span{transition:border-color .25s,background-color .25s,color .25s,box-shadow .25s,scale .2s}
+#total{display:inline-block}
+.photo{transition:scale .4s cubic-bezier(.16,1,.3,1)}
+@media(hover:hover){
+.btn:hover{scale:1.02}
+.opt:hover span{border-color:var(--accent)}
+.photo:hover{scale:1.03}}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;margin-right:8px}
+html{scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
+.tile img{animation:fade .5s both}
+#times .opt{animation:fade .35s both}
+
+html{scroll-padding-top:calc(80px + env(safe-area-inset-top,0px))}
+#services{scroll-margin-top:36px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:10px 14px;max-width:1040px;margin:auto}
+.top::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);right:calc(50% - 50vw);top:calc(-1*env(safe-area-inset-top,0px));bottom:-14px;background:linear-gradient(var(--bg) 35%,#fff0);pointer-events:none}
+.pill,.sheet{background:rgba(250,250,250,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(17,17,17,.12);box-shadow:0 6px 20px rgba(17,17,17,.08)}
+.pill{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 6px 0 10px;border-radius:999px}
+.mark{display:flex;align-items:center;gap:10px;min-height:44px;color:#111;text-decoration:none;font-weight:600;letter-spacing:-.02em}
+.mark b{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#111;color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-indent:.08em}
+.trigger{position:relative;display:flex;align-items:center;gap:10px;height:38px;padding:0 14px 0 16px;border:1px solid rgba(17,17,17,.14);border-radius:999px;background:#fff;color:#111;font:600 .9rem Manrope,system-ui,sans-serif;cursor:pointer;transition:scale .2s}
+.trigger::after{content:"";position:absolute;inset:-4px}
+.trigger:active{scale:.96}
+.lines{position:relative;width:18px;height:12px}
+.lines i{position:absolute;right:0;height:1.75px;border-radius:2px;background:currentColor;transition:transform .45s cubic-bezier(.22,1,.36,1),width .45s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1)}
+.lines i:first-child{top:2px;width:18px}
+.lines i:last-child{top:8px;width:11px}
+.trigger[aria-expanded=true] i{top:5px;width:18px;transform:rotate(45deg)}
+.trigger[aria-expanded=true] i:last-child{transform:rotate(-45deg)}
+.trigger:focus-visible,.mark:focus-visible,.sheet a:focus-visible{outline:2px solid #111;outline-offset:2px}
+.sheet{position:absolute;top:calc(100% - 2px);right:14px;width:min(320px,calc(100% - 28px));padding:8px;border-radius:22px;opacity:0;visibility:hidden;transform:translateY(-10px) scale(.98);transform-origin:top right;transition:opacity .25s,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .45s}
+.sheet.open{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s}
+.sheet a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:14px;color:#111;text-decoration:none;font-weight:600;letter-spacing:-.02em}
+.sheet a:hover{background:rgba(17,17,17,.06)}
+/* Background pattern. Raise the two .55 values to fade it more, change 600px to resize it */
+#bg{position:fixed;z-index:-1;left:0;right:0;top:0;height:calc(100lvh + 30vh);pointer-events:none;will-change:transform;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)),url("patternBG.webp") center top/600px repeat}
+.pill{position:relative;width:100%;margin:auto;gap:8px;transition:width .6s cubic-bezier(.22,1,.36,1),background-color .35s,color .35s,box-shadow .35s}
+.top.scrolled .pill{width:min(360px,100%);box-shadow:0 12px 30px rgba(17,17,17,.16)}
+.top.scrolled .sheet{right:max(14px,calc(50% - 180px))}
+.mark{margin-right:auto;min-width:0;color:inherit}
+.mark b{flex:none;transition:background-color .35s,color .35s,rotate .5s cubic-bezier(.22,1,.36,1)}
+.mark:hover b,.mark:active b{rotate:-8deg}
+.name{display:block;white-space:nowrap;overflow:hidden}
+.name.swap{animation:swap .45s cubic-bezier(.22,1,.36,1)}
+@keyframes swap{from{opacity:0;transform:translateY(12px)}}
+.chip{display:flex;align-items:center;height:38px;padding:0 13px;border-radius:999px;background:rgba(17,17,17,.07);color:inherit;font-size:.82rem;font-weight:700;white-space:nowrap;text-decoration:none;animation:pop .4s cubic-bezier(.22,1,.36,1)}
+.chip.ready{background:#111;color:#fff}
+.chip[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+.meter{position:absolute;left:24px;right:24px;bottom:-1px;height:2px;border-radius:2px;background:currentColor;transform-origin:left;transform:scaleX(0)}
+.top:has(.sheet.open) .pill{background:#111;color:#fff}
+.top:has(.sheet.open) .mark b{background:#fff;color:#111}
+.pill:has(.ready) .chip{outline:1px solid rgba(255,255,255,.4)}
+.sheet a{justify-content:space-between;transition:background-color .2s,padding .35s cubic-bezier(.22,1,.36,1)}
+.sheet a:hover,.sheet a:active{padding-left:20px}
+.sheet a[aria-current]{background:#111;color:#fff}
+.sheet a[aria-current]::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+@media(max-width:380px){.pill:has(.chip:not([hidden])) .name{display:none}}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<div id="loader" role="status" aria-label="Loading"><strong>Fade &amp; Co. Barbershop</strong><span>Precision. Style. Confidence.</span><div class="track" aria-hidden="true"><i id="progress"></i></div></div>
+<noscript><style>#loader{display:none}</style></noscript>
+<header class="top">
+<div class="pill"><a class="mark" href="#top" aria-label="Fade &amp; Co. Barbershop, back to top"><b>FC</b><span class="name" id="where">Fade &amp; Co.</span></a>
+<a class="chip" id="chip" href="#book" hidden></a>
+<button class="trigger" id="burger" type="button" aria-expanded="false" aria-controls="menu">Menu<span class="lines" aria-hidden="true"><i></i><i></i></span></button><span class="meter" id="meter" aria-hidden="true"></span></div>
+<nav class="sheet" id="menu" aria-label="Main"><a href="#book">Book</a><a href="#services">Services</a><a href="#work">Gallery</a><a href="#visit">Location</a></nav>
+</header>
+<main>
+<div class="wrap hero">
+<div><h1>Precision. Style. Confidence.</h1>
+<p>Cuts, trims, grooming and eyebrow shape-ups in Victoria, Mahé, Seychelles.</p>
+<a class="btn" href="#book"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="m9 16 2 2 4-4" /></svg>Book your appointment</a></div>
+<img src="https://images.unsplash.com/photo-1675599193990-33d71150902b?fm=jpg&q=70&auto=format&fit=crop&w=1200" alt="Barber chair in a shop with a brick wall">
+</div>
+
+<section class="wrap" id="book">
+<h2>Book your appointment</h2>
+<fieldset><legend><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3" /> <path d="M8.12 8.12 12 12" /> <path d="M20 4 8.12 15.88" /> <circle cx="6" cy="18" r="3" /> <path d="M14.8 14.8 20 20" /></svg>Choose your services</legend><div id="services"></div></fieldset>
+<fieldset><legend><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></svg>Pick a day</legend><div class="chips" id="days"></div></fieldset>
+<fieldset><legend><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></svg>Preferred time</legend><div class="chips" id="times"></div></fieldset>
+<fieldset><legend><label for="name"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg>Your name (optional)</label></legend><input id="name" autocomplete="name" maxlength="40"></fieldset>
+<div class="ticket">
+<div class="total"><span>Estimate (sample prices)</span><span id="total">SCR 0</span></div>
+<a class="btn" id="send" target="_blank" rel="noopener" href="https://wa.me/2482000000"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></svg>Book via WhatsApp</a>
+<p id="err" role="alert"></p>
+<p class="note">This sends a request. Your time is confirmed when the shop replies. If WhatsApp doesn’t open, call <a href="tel:+2482000000">+248 200 0000</a>.</p>
+</div>
+</section>
+
+<section class="wrap" id="work"><h2>The work</h2><div class="photos" id="photos"></div><button class="ghost" id="viewall" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 22H4a2 2 0 0 1-2-2V6" /> <path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18" /> <circle cx="12" cy="8" r="2" /> <rect width="16" height="16" x="6" y="2" rx="2" /></svg>View all photos</button></section>
+
+<section class="wrap" id="visit">
+<h2>Visit the shop</h2>
+<dl>
+<div><dt><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></svg>Location</dt><dd><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Victoria+Mahe+Seychelles">Victoria, Mahé, Seychelles</a></dd></div>
+<div><dt><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></svg>Monday to Saturday</dt><dd>9:00 to 18:00 (sample)</dd></div>
+<div><dt><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18" /> <path d="M21 15.5V6a2 2 0 0 0-2-2H9.5" /> <path d="M16 2v4" /> <path d="M3 10h7" /> <path d="M21 10h-5.5" /> <path d="m2 2 20 20" /></svg>Sunday</dt><dd>Closed (sample)</dd></div>
+<div><dt><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>Phone and WhatsApp</dt><dd><a href="tel:+2482000000">+248 200 0000</a></dd></div>
+<div><dt><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /> <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /> <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>Instagram</dt><dd>Link coming soon</dd></div>
+</dl>
+</section>
+</main>
+<footer class="wrap note">Concept showcase built by AXIS Digital Engineering (axisagency.co). Sample prices, hours, and stock photos.</footer>
+<dialog id="dome" aria-label="Photo gallery"><div class="stage" id="stage"><div class="sphere" id="sphere"></div></div><p class="hint" id="hint">Drag to look around. Tap a photo to open it.</p><div id="big" hidden><img alt="Enlarged gallery photo"></div><button class="close" id="close" type="button" autofocus><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg>Close</button></dialog>
+<div class="bar" id="bar"><a class="btn" href="#book"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="m9 16 2 2 4-4" /></svg>Book your appointment</a></div>
+
+<script>
+// Fictional showcase details for the concept demo
+const SERVICES=[["Haircut",100],["Trim",70],["Grooming (beard and line-up)",80],["Eyebrow shape-up",40]];
+const TIMES=["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"];
+// Stock photos from Unsplash. Replace "src" with the shop's own photos
+const PHOTOS=[{label:"Haircut",src:"https://images.unsplash.com/photo-1634480257305-7f4ca3582e6a?fm=jpg&q=70&auto=format&fit=crop&w=700"},{label:"Barber at work",src:"https://images.unsplash.com/photo-1634484144058-fbe30f770ca1?fm=jpg&q=70&auto=format&fit=crop&w=700"}];
+
+const $=id=>document.getElementById(id);
+const opt=(type,name,value,html)=>`<label class="opt"><input type="${type}" name="${name}" value="${value}"><span>${html}</span></label>`;
+const picked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
+const now=()=>{const d=new Date(Date.now()+4*36e5);return{d,hm:d.toISOString().slice(11,16)}}; // Seychelles is UTC+4
+
+$("services").innerHTML=SERVICES.map((s,i)=>opt("checkbox","service",i,`<b>${s[0]}</b><span style="all:unset;white-space:nowrap">SCR ${s[1]}</span>`)).join("");
+PHOTOS.forEach(p=>{const el=new Image();el.className="photo";el.loading="lazy";el.src=p.src;el.alt=p.label;$("photos").append(el)});
+
+function days(){
+  const {d,hm}=now(),out=[];
+  for(let i=0;out.length<6;i++){
+    const x=new Date(d.getTime()+i*864e5);
+    if(x.getUTCDay()===0||(i===0&&hm>=TIMES.at(-1)))continue;
+    const date=x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
+    out.push({iso:x.toISOString().slice(0,10),text:i===0?"Today":date,date});
+  }
+  return out;
+}
+const DAYS=days();
+$("days").innerHTML=DAYS.map(x=>opt("radio","day",x.iso,x.text)).join("");
+
+function times(){
+  const {d,hm}=now(),keep=picked("time")[0],today=picked("day")[0]===d.toISOString().slice(0,10);
+  const list=TIMES.filter(t=>!today||t>hm);
+  $("times").innerHTML=list.length?list.map(t=>opt("radio","time",t,t)).join(""):'<span class="note">No times left today. Pick another day.</span>';
+  const same=document.querySelector(`input[name=time][value="${keep}"]`);
+  if(same)same.checked=true;
+}
+
+function update(){
+  const chosen=picked("service").map(i=>SERVICES[Number(i)]).filter(Boolean),day=DAYS.find(x=>x.iso===picked("day")[0]),time=picked("time")[0];
+  const total=chosen.reduce((a,s)=>a+s[1],0),name=$("name").value.trim();
+  $("total").textContent="SCR "+total;
+  const missing=[!chosen.length&&"a service",!day&&"a day",!time&&"a time"].filter(Boolean);
+  const msg=missing.length?"":`Hi Fade & Co. Barbershop, I’d like to book:\n${chosen.map(s=>"- "+s[0]).join("\n")}\nDay: ${day.date}\nTime: ${time}${name?"\nName: "+name:""}`;
+  $("send").href="https://wa.me/2482000000"+(msg?"?text="+encodeURIComponent(msg):"");
+  return missing;
+}
+
+times();update();
+$("book").addEventListener("input",e=>{if(e.target.name==="day")times();if(["service","day","time"].includes(e.target.name))$("err").textContent="";update()});
+$("send").addEventListener("click",e=>{
+  times();
+  const m=update();
+  if(m.length){e.preventDefault();$("err").textContent="Choose "+m.join(", ")+" to send your booking."}
+});
+new IntersectionObserver(([e])=>$("bar").classList.toggle("off",e.isIntersecting)).observe($("book"));
+function menu(open){$("burger").setAttribute("aria-expanded",open);$("menu").classList.toggle("open",open)}
+$("burger").addEventListener("click",()=>menu($("burger").getAttribute("aria-expanded")!=="true"));
+document.addEventListener("click",e=>{if(!e.target.closest("#burger")&&(e.target.closest("#menu a")||!e.target.closest("#menu")))menu(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("menu").classList.contains("open")){menu(false);$("burger").focus()}});
+
+// Dome gallery. Add the shop's photos to this list
+const GALLERY=["1675599193990-33d71150902b","1634480257305-7f4ca3582e6a","1634484144058-fbe30f770ca1","1702865272115-5afdbae975af","1672642150228-3fcd5826ec26"].map(id=>`https://images.unsplash.com/photo-${id}?fm=jpg&q=70&auto=format&fit=crop&w=600&h=600`);
+const R=520,dome=$("dome"),stage=$("stage"),sphere=$("sphere"),big=$("big");
+let rx=0,ry=0,vx=0,vy=0,drag=null,moved=false,raf=0,failed=0;
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+const turn=()=>{rx=Math.max(-20,Math.min(20,rx));sphere.style.transform=`translateZ(${-R}px) rotateX(${rx}deg) rotateY(${ry}deg)`};
+function build(){
+  if(sphere.childElementCount)return;
+  for(let c=0;c<20;c++)for(let r=-2;r<=2;r++){
+    const n=(c*2+r+2)%GALLERY.length,b=document.createElement("button"),img=new Image();
+    b.type="button";b.className="tile";b.setAttribute("aria-label","Open photo "+(n+1));
+    if(r!==0||c>=GALLERY.length)b.tabIndex=-1;
+    b.style.transform=`rotateY(${c*18}deg) rotateX(${-r*18}deg) translateZ(${R}px)`;
+    img.alt="";img.draggable=false;img.src=GALLERY[n];
+    img.onerror=()=>{img.remove();if(++failed===100)$("hint").textContent="Photos couldn’t load. Check your connection and reopen the gallery."};
+    b.append(img);
+    b.onclick=e=>{if((moved&&e.detail)||!b.firstChild)return;zoomIn(b)};
+    b.onfocus=()=>{if(b.matches(":focus-visible")){stage.scrollTo(0,0);rx=r*18;ry=-c*18;turn()}};
+    sphere.append(b);
+  }
+  turn();
+}
+let from=null,closing=false;
+// Where the big photo has to sit to cover the tapped tile exactly
+function onTile(){
+  const a=from.getBoundingClientRect(),z=big.firstChild.getBoundingClientRect(),k=a.width/z.width;
+  return{transform:`translate(${a.left+a.width/2-z.left-z.width/2}px,${a.top+a.height/2-z.top-z.height/2}px) scale(${k},${a.height/z.height})`,borderRadius:20/k+"px"};
+}
+const rest={transform:"none",borderRadius:"20px"},clear="#fff0",solid="#fffffff2";
+const timing=()=>({duration:calm.matches?1:520,easing:"cubic-bezier(.22,1,.36,1)",fill:"both"});
+const reset=()=>{[big,big.firstChild].forEach(el=>el.getAnimations().forEach(a=>a.cancel()));big.hidden=true;if(from)from.style.visibility="";from=null;closing=false};
+async function zoomIn(tile){
+  if(from)return;
+  cancelAnimationFrame(raf);from=tile;
+  const img=big.firstChild,src=tile.firstChild.src;
+  img.style.visibility="hidden";big.style.background=clear;img.src=src;big.hidden=false;
+  await img.decode().catch(()=>{});
+  if(from!==tile)return;
+  img.style.visibility="";big.style.background="";
+  img.animate([onTile(),rest],timing());
+  big.animate([{background:clear},{background:solid}],timing());
+  tile.style.visibility="hidden";
+  const sharp=new Image();sharp.src=src.replace("w=600&h=600","w=1200&h=1200");
+  sharp.decode().then(()=>{if(from===tile&&!closing)img.src=sharp.src}).catch(()=>{});
+}
+function zoomOut(){
+  if(!from||closing)return;
+  closing=true;
+  big.firstChild.getAnimations().forEach(a=>a.cancel());
+  big.animate([{background:solid},{background:clear}],timing());
+  big.firstChild.animate([rest,onTile()],timing()).finished.then(reset).catch(()=>{});
+}
+function glide(){vx*=.94;vy*=.94;ry+=vx;rx+=vy;turn();if(Math.abs(vx)+Math.abs(vy)>.03)raf=requestAnimationFrame(glide)}
+addEventListener("resize",reset);
+stage.addEventListener("pointerdown",e=>{cancelAnimationFrame(raf);drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};moved=false;vx=vy=0});
+addEventListener("pointermove",e=>{
+  if(!drag)return;
+  if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6)moved=true;
+  vx=(e.clientX-drag.x)*.15;vy=-(e.clientY-drag.y)*.1;ry+=vx;rx+=vy;drag.x=e.clientX;drag.y=e.clientY;turn();
+});
+const drop=()=>{if(drag&&moved&&!calm.matches)glide();drag=null};
+addEventListener("pointerup",drop);addEventListener("pointercancel",drop);
+dome.addEventListener("keydown",e=>{if(from)return;const k={ArrowLeft:[0,18],ArrowRight:[0,-18],ArrowUp:[10,0],ArrowDown:[-10,0]}[e.key];if(k){e.preventDefault();rx+=k[0];ry+=k[1];turn()}});
+// The gallery grows out of the View all button and folds back into it
+let leaving=false;
+function reveal(opening){
+  const b=$("viewall").getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+  const frames=[{clipPath:`circle(0px at ${x}px ${y}px)`,opacity:.4},{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)*1.1}px at ${x}px ${y}px)`,opacity:1}];
+  return dome.animate(opening?frames:frames.reverse(),{duration:calm.matches?1:opening?700:500,easing:"cubic-bezier(.65,0,.35,1)",fill:opening?"backwards":"forwards"});
+}
+$("viewall").onclick=()=>{
+  if(dome.open)return;
+  build();reset();document.body.classList.add("stop");dome.showModal();reveal(true);
+  if(!calm.matches)stage.animate([{transform:"scale(.85)",opacity:0},{transform:"none",opacity:1}],{duration:900,delay:120,easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"});
+};
+function closeDome(){
+  if(leaving)return;
+  leaving=true;
+  const out=reveal(false);
+  out.finished.then(()=>{dome.close();out.cancel();leaving=false});
+}
+big.onclick=zoomOut;
+$("close").onclick=()=>from?zoomOut():closeDome();
+dome.addEventListener("cancel",e=>{e.preventDefault();from?zoomOut():closeDome()});
+dome.addEventListener("close",()=>{document.body.classList.remove("stop");cancelAnimationFrame(raf);drag=null;reset()});
+
+// Loading screen: waits for the fonts and main photo, for 4 seconds at most
+const rises=[...document.querySelectorAll(".hero h1,.hero p,.hero .btn,.hero img,section h2,fieldset,.ticket,.photo,#viewall,dl div")];
+rises.forEach(el=>el.classList.add("rise"));
+const jobs=[document.fonts.ready,document.querySelector(".hero img").decode().catch(()=>{})];
+let ready=0;
+jobs.forEach(j=>j.then(()=>$("progress").style.transform=`scaleX(${++ready/jobs.length})`));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+Promise.all([Promise.race([Promise.all(jobs),wait(4000)]),wait(900)]).then(()=>{
+  $("progress").style.transform="scaleX(1)";
+  $("loader").classList.add("done");
+  const seen=new IntersectionObserver(list=>list.filter(e=>e.isIntersecting).forEach((e,i)=>{
+    const el=e.target;seen.unobserve(el);
+    el.style.transitionDelay=i*90+"ms";el.classList.add("in");
+    setTimeout(()=>{el.classList.remove("rise","in");el.style.transitionDelay=""},900+i*90);
+  }));
+  setTimeout(()=>rises.forEach(el=>seen.observe(el)),300);
+});
+$("book").addEventListener("change",()=>{if(!calm.matches)$("total").animate([{transform:"scale(1.15)"},{transform:"none"}],{duration:300,easing:"ease-out"})});
+
+// Parallax: the pattern travels 30% of the screen height over the whole page
+let queued=false;
+function drift(){
+  queued=false;
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const done=calm.matches||max<=0?0:Math.min(1,Math.max(0,scrollY/max));
+  $("bg").style.transform=`translate3d(0,${-done*innerHeight*.3}px,0)`;
+}
+const queue=()=>{if(!queued){queued=true;requestAnimationFrame(drift)}};
+addEventListener("scroll",queue,{passive:true});addEventListener("resize",queue);drift();
+
+// Nav states: compact on scroll, current section, progress, and booking shortcut
+const header=document.querySelector(".top"),SECTIONS=[["book","Booking"],["work","Gallery"],["visit","Location"]];
+function navState(){
+  header.classList.toggle("scrolled",scrollY>40);
+  const max=document.documentElement.scrollHeight-innerHeight;
+  $("meter").style.transform=`scaleX(${max>0?Math.min(1,scrollY/max):0})`;
+  let here=SECTIONS.filter(([id])=>$(id).getBoundingClientRect().top<innerHeight*.4).pop();
+  if(max>0&&scrollY>=max-2)here=SECTIONS.at(-1);
+  const label=here?here[1]:"Fade & Co.",where=$("where");
+  if(where.textContent!==label){where.textContent=label;where.classList.remove("swap");void where.offsetWidth;where.classList.add("swap")}
+  document.querySelectorAll("#menu a").forEach(a=>a.toggleAttribute("aria-current",!!here&&a.hash==="#"+here[0]));
+}
+function chipState(){
+  const count=picked("service").length,ready=update().length===0,chip=$("chip");
+  chip.hidden=!count;
+  chip.classList.toggle("ready",ready);
+  chip.textContent=(ready?"Send · ":count+" · ")+$("total").textContent;
+  chip.href=ready?$("send").href:"#book";
+  if(ready){chip.target="_blank";chip.rel="noopener"}else chip.removeAttribute("target");
+}
+$("book").addEventListener("input",chipState);
+$("chip").addEventListener("click",()=>{times();chipState()});
+addEventListener("scroll",()=>requestAnimationFrame(navState),{passive:true});
+addEventListener("resize",navState);navState();chipState();
+</script>
+</body>
+</html>
